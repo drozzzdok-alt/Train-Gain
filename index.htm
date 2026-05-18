@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Train&Gain · Личный кабинет</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      background: #f5f7fb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+
+    .dashboard {
+      max-width: 580px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 36px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05), 0 6px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      padding: 24px 20px 30px;
+      border: 1px solid rgba(230, 240, 240, 0.6);
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: baseline;
+      background: #0b1e2b;
+      padding: 8px 18px 8px 16px;
+      border-radius: 60px;
+      box-shadow: 0 4px 8px rgba(11, 30, 43, 0.2);
+    }
+
+    .brand-icon {
+      font-size: 26px;
+      margin-right: 10px;
+      color: #FFD966;
+    }
+
+    .train {
+      color: white;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .gain {
+      color: #FFD966;
+      font-size: 20px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .brand-tagline {
+      display: block;
+      color: rgba(255, 255, 240, 0.8);
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 1.2px;
+      margin-top: 2px;
+    }
+
+    .close-btn {
+      background: #f0f3f7;
+      width: 44px;
+      height: 44px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2e4b5e;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .greeting {
+      margin: 12px 0 20px;
+    }
+
+    .greeting-label {
+      font-size: 15px;
+      font-weight: 500;
+      color: #6b7a89;
+      margin-bottom: 6px;
+    }
+
+    .client-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0b1e2b;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .client-name i {
+      color: #2e7d5e;
+      font-size: 22px;
+      background: #e1f3ea;
+      padding: 8px;
+      border-radius: 50%;
+    }
+
+    .upload-area {
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .upload-label {
+      background: #eef3f9;
+      padding: 10px 16px;
+      border-radius: 40px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #0b1e2b;
+      border: 1px dashed #8aa9c9;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upload-label:hover {
+      background: #dde5f0;
+      border-color: #6b9ac0;
+    }
+
+    #file-info {
+      font-size: 12px;
+      color: #3e6a8a;
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    .stats-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin: 20px 0 24px;
+    }
+
+    .stat-card {
+      background: #fafcff;
+      border-radius: 24px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+      border: 1px solid #e9eef3;
+    }
+
+    .stat-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      color: #1e3b4f;
+      font-size: 17px;
+    }
+
+    .stat-title i {
+      width: 28px;
+      color: #0b1e2b;
+      background: #eef3f9;
+      padding: 6px;
+      border-radius: 12px;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .help-icon {
+      margin-left: 6px;
+      color: #8aa9c9;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .period-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .period-item {
+      flex: 1 0 80px;
+      background: white;
+      padding: 12px 6px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+      border: 1px solid #e2e9f0;
+    }
+
+    .period-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #5f7385;
+      margin-bottom: 6px;
+    }
+
+    .period-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0b1e2b;
+      line-height: 1.2;
+    }
+
+    .period-unit {
+      font-size: 12px;
+      font-weight: 400;
+      color: #7c8e9e;
+      margin-left: 3px;
+    }
+
+    .points-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .points-balance {
+      background: linear-gradient(145deg, #FFD966, #ffc634);
+      padding: 14px 18px;
+      border-radius: 30px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .points-balance span {
+      font-size: 32px;
+      font-weight: 800;
+      color: #0b1e2b;
+    }
+
+    .points-dual {
+      display: flex;
+      gap: 20px;
+      margin-top: 6px;
+    }
+
+    .points-block {
+      flex: 1;
+    }
+
+    .points-subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      color: #3b5e74;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .small-period-grid {
+      display: flex;
+      justify-content: space-between;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .small-period {
+      flex: 1;
+      background: #fdfdfd;
+      padding: 8px 2px;
+      border-radius: 14px;
+    }
+
+    .small-label {
+      font-size: 12px;
+      color: #6b7f90;
+      margin-bottom: 6px;
+    }
+
+    .small-number {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e3b4f;
+      line-height: 1.2;
+    }
+
+    .points-info {
+      font-size: 12px;
+      color: #6b8a9e;
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: #eef3f9;
+      border-radius: 30px;
+      display: inline-block;
+    }
+
+    .carryover-info {
+      font-size: 12px;
+      color: #2e7d5e;
+      margin-top: 6px;
+      padding: 6px 12px;
+      background: #e1f3ea;
+      border-radius: 30px;
+      display: inline-block;
+    }
+
+    .goal-section {
+      background: #e4edf6;
+      border-radius: 24px;
+      padding: 18px;
+      margin: 16px 0;
+    }
+
+    .goal-selector {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .goal-selector select {
+      flex: 1;
+      padding: 12px;
+      border-radius: 40px;
+      border: 1px solid #b8cfE3;
+      background: white;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      height: 14px;
+      background: #cfdFE9;
+      border-radius: 30px;
+      margin: 12px 0 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #2e7d5e;
+      width: 0%;
+      border-radius: 30px;
+    }
+
+    .rewards-shop {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .reward-card {
+      background: white;
+      border-radius: 20px;
+      padding: 14px 10px;
+      border: 1px solid #dee9f2;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .reward-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .reward-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .reward-cost {
+      color: #b8860b;
+      font-weight: 700;
+    }
+
+    .buy-btn {
+      background: #0b1e2b;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 30px;
+      font-size: 12px;
+      margin-top: 8px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .manager-btn,
+    .battle-btn,
+    .team-btn {
+      width: 100%;
+      background: #0b1e2b;
+      border: none;
+      border-radius: 60px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: white;
+      font-weight: 600;
+      font-size: 17px;
+      margin: 12px 0;
+      box-shadow: 0 10px 18px -6px rgba(11, 30, 43, 0.3);
+      cursor: pointer;
+      border: 1px solid #274c63;
+    }
+
+    .battle-btn {
+      background: #9b2c2c;
+      border-color: #c04e4e;
+    }
+
+    .team-btn {
+      background: #2e5f7a;
+      border-color: #3e7a9c;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 36px;
+      padding: 28px 24px;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .contact-option {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: #f5f9ff;
+      border-radius: 60px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .close-modal {
+      margin-top: 16px;
+      background: none;
+      border: none;
+      color: #7c9eb5;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .special-section {
+      margin-top: 8px;
+    }
+
+    .special-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .offer-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .offer-item {
+      background: linear-gradient(105deg, #f9fcff 0%, #f2f8fe 100%);
+      border-radius: 22px;
+      padding: 16px 18px;
+      border-left: 6px solid #FFD966;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .offer-icon {
+      background: #0b1e2b;
+      color: #FFD966;
+      width: 48px;
+      height: 48px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .divider {
+      margin: 16px 0 10px;
+      border-top: 1px dashed #cbd7e4;
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: #2e7d5e;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard">
+
+    <div class="app-header">
+      <div class="logo-area">
+        <div class="brand-logo">
+          <div class="brand-icon"><i class="fas fa-dumbbell"></i></div>
+          <div class="brand-text">
+            <span class="train">Train</span><span class="gain">&Gain</span>
+            <span class="brand-tagline">СТАРТАП ГИНТЕР ДС</span>
+          </div>
+        </div>
+      </div>
+      <div class="close-btn" id="closeBtn"><i class="fas fa-times"></i></div>
+    </div>
+
+    <div class="upload-area">
+      <label for="file-input" class="upload-label" id="uploadLabel">
+        <i class="fas fa-file-excel"></i> Загрузить Excel
+      </label>
+      <input type="file" id="file-input" accept=".xlsx, .xls">
+      <span id="file-info">Файл не выбран</span>
+    </div>
+    <div class="status-text" id="status-text">Загрузите файл Excel или используйте демо-данные</div>
+
+    <div class="greeting">
+      <div class="greeting-label"><i class="far fa-user-circle"></i> Личный кабинет</div>
+      <div class="client-name"><i class="fas fa-user-check"></i> Иванов Виктор</div>
+      <div style="font-size: 13px; color: #55758a;"><i class="fas fa-crown"></i> Premium · ID 2410 · 186 см · 85 кг</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title"><i class="fas fa-calendar-check"></i> Дни посещений</div>
+        <div class="period-row">
+          <div class="period-item"><div class="period-label">месяц</div><div class="period-value" id="visitsMonth">—</div></div>
+          <div class="period-item"><div class="period-label">квартал</div><div class="period-value" id="visitsQuarter">—</div></div>
+          <div class="period-item"><div class="period-label">год</div><div class="period-value" id="visitsYear">—</div></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title"><i class="fas fa-fire"></i> Калории (ккал)</div>
+        <div class="period-row">
+          <div class="period-item"><div class="period-label">день</div><div class="period-value" id="kcalDay">—</div></div>
+          <div class="period-item"><div class="period-label">месяц</div><div class="period-value" id="kcalMonth">—</div></div>
+          <div class="period-item"><div class="period-label">квартал</div><div class="period-value" id="kcalQuarter">—</div></div>
+          <div class="period-item"><div class="period-label">год</div><div class="period-value" id="kcalYear">—</div></div>
+        </div>
+        <div class="carryover-info" id="carryoverInfo">
+          <i class="fas fa-arrow-right"></i> Остаток калорий для баллов: <span id="carryoverCalories">0</span> ккал
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="points-header">
+          <div class="stat-title"><i class="fas fa-coins"></i> Баллы лояльности <i class="fas fa-question-circle help-icon" id="pointsHelpIcon"></i></div>
+        </div>
+        <div class="points-balance">
+          <span><i class="fas fa-wallet"></i></span>
+          <span id="balanceValue">—</span>
+          <span>баллов</span>
+        </div>
+        <div class="points-dual">
+          <div class="points-block">
+            <div class="points-subtitle"><i class="fas fa-arrow-up" style="color:#2e7d5e;"></i> Набрано</div>
+            <div class="small-period-grid">
+              <div class="small-period"><div class="small-label">день</div><div class="small-number" id="earnedDay">—</div></div>
+              <div class="small-period"><div class="small-label">мес</div><div class="small-number" id="earnedMonth">—</div></div>
+              <div class="small-period"><div class="small-label">кварт</div><div class="small-number" id="earnedQuarter">—</div></div>
+              <div class="small-period"><div class="small-label">год</div><div class="small-number" id="earnedYear">—</div></div>
+            </div>
+          </div>
+          <div class="points-block">
+            <div class="points-subtitle"><i class="fas fa-arrow-down" style="color:#b85c5c;"></i> Потрачено</div>
+            <div class="small-period-grid">
+              <div class="small-period"><div class="small-label">день</div><div class="small-number" id="spentDay">—</div></div>
+              <div class="small-period"><div class="small-label">мес</div><div class="small-number" id="spentMonth">—</div></div>
+              <div class="small-period"><div class="small-label">кварт</div><div class="small-number" id="spentQuarter">—</div></div>
+              <div class="small-period"><div class="small-label">год</div><div class="small-number" id="spentYear">—</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="points-info"><i class="fas fa-info-circle"></i> 1 балл = 100 ккал</div>
+      </div>
+    </div>
+
+    <div class="goal-section">
+      <div style="font-weight: 700; margin-bottom: 12px;"><i class="fas fa-bullseye"></i> Моя цель</div>
+      <div class="goal-selector">
+        <select id="goalSelect">
+          <option value="5">🥤 Протеиновый коктейль (5 баллов)</option>
+          <option value="3">🍫 Протеиновый батончик (3 балла)</option>
+          <option value="30">📦 Набор спортпита на месяц (30 баллов)</option>
+          <option value="15">📱 Месяц приложения бесплатно (15 баллов)</option>
+          <option value="custom">🔢 Копить на цель (выбрать ниже)</option>
+        </select>
+      </div>
+      <div id="customGoalInput" style="display: none; margin-bottom: 12px;">
+        <input type="number" id="customGoalValue" placeholder="Сколько баллов?" value="10" min="1" style="width: 100%; padding: 10px; border-radius: 40px; border: 1px solid #ccc;">
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span id="goalLabel">🥤 Коктейль</span>
+        <span><span id="currentForGoal">0</span> / <span id="goalTarget">5</span> баллов</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="goalProgress" style="width: 0%;"></div>
+      </div>
+      <button id="applyGoalBtn" style="margin-top: 12px; background: #2e7d5e; color: white; border: none; padding: 10px 16px; border-radius: 40px; width: 100%; cursor: pointer;"><i class="fas fa-check"></i> Копить на эту цель</button>
+    </div>
+
+    <div style="font-weight: 700; margin: 16px 0 8px;"><i class="fas fa-store"></i> Витрина наград</div>
+    <div class="rewards-shop">
+      <div class="reward-card" data-cost="5" data-name="Протеиновый коктейль">
+        <div class="reward-icon">🥤</div>
+        <div class="reward-title">Протеиновый коктейль</div>
+        <div class="reward-cost">5 баллов</div>
+        <button class="buy-btn" data-cost="5">Купить</button>
+      </div>
+      <div class="reward-card" data-cost="3" data-name="Протеиновый батончик">
+        <div class="reward-icon">🍫</div>
+        <div class="reward-title">Протеиновый батончик</div>
+        <div class="reward-cost">3 балла</div>
+        <button class="buy-btn" data-cost="3">Купить</button>
+      </div>
+      <div class="reward-card" data-cost="30" data-name="Набор спортпита">
+        <div class="reward-icon">📦</div>
+        <div class="reward-title">Набор на месяц</div>
+        <div class="reward-cost">30 баллов</div>
+        <button class="buy-btn" data-cost="30">Купить</button>
+      </div>
+      <div class="reward-card" data-cost="15" data-name="Месяц приложения">
+        <div class="reward-icon">📱</div>
+        <div class="reward-title">Месяц бесплатно</div>
+        <div class="reward-cost">15 баллов</div>
+        <button class="buy-btn" data-cost="15">Купить</button>
+      </div>
+    </div>
+
+    <div class="manager-btn" id="managerBtn"><i class="fas fa-headset"></i> Связаться с менеджером</div>
+    <div class="team-btn" id="teamBtn"><i class="fas fa-users"></i> Командное сжигание калорий</div>
+    <div class="battle-btn" id="battleBtn"><i class="fas fa-bolt"></i> Битва калорий · Укради у соперника!</div>
+
+    <div class="modal-overlay" id="contactModal">
+      <div class="modal">
+        <h3>Связь с менеджером</h3>
+        <a href="tel:+79097075885" class="contact-option"><i class="fas fa-phone-alt"></i> +7 (909) 707-58-85</a>
+        <a href="mailto:drozzzdok@gmail.com" class="contact-option"><i class="fas fa-envelope"></i> drozzzdok@gmail.com</a>
+        <button class="close-modal" id="closeModalBtn">Отмена</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="teamModal">
+      <div class="modal">
+        <h3>🤝 Командное сжигание калорий</h3>
+        <p style="margin: 12px 0;">Объединитесь с командой и сжигайте калории вместе! Бонусы делятся пропорционально вкладу каждого.</p>
+        <label style="display: block; text-align: left; font-weight: 600; margin-bottom: 4px;">Размер команды</label>
+        <select id="teamSize" style="width: 100%; padding: 12px; border-radius: 40px; margin-bottom: 12px; border: 1px solid #c7d9e8;">
+          <option value="2">👥 2 человека</option>
+          <option value="3">👥 3 человека</option>
+          <option value="4">👥 4 человека</option>
+        </select>
+        <label style="display: block; text-align: left; font-weight: 600; margin-bottom: 4px;">Общая цель (ккал)</label>
+        <input type="number" id="teamGoal" value="2000" min="500" step="100" style="width: 100%; padding: 12px; border-radius: 40px; margin-bottom: 16px; border: 1px solid #c7d9e8;">
+        <label style="display: block; text-align: left; font-weight: 600; margin-bottom: 4px;">Ваш вклад (ккал)</label>
+        <input type="number" id="teamContribution" value="800" min="100" step="50" style="width: 100%; padding: 12px; border-radius: 40px; margin-bottom: 16px; border: 1px solid #c7d9e8;">
+        <button id="joinTeamBtn" style="background: #2e5f7a; color: white; border: none; padding: 14px; border-radius: 40px; width: 100%; font-weight: 700; cursor: pointer;">Присоединиться к команде</button>
+        <button class="close-modal" id="closeTeamModal" style="margin-top: 12px;">Отмена</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="battleModal">
+      <div class="modal">
+        <h3>⚔️ Битва калорий</h3>
+        <p style="margin: 12px 0;">Выбери режим и забери калории соперников!</p>
+        <p style="margin: 8px 0; font-size: 13px; color: #b85c5c;">Победитель платит платформе 15% комиссии баллами.</p>
+        
+        <label style="display: block; text-align: left; font-weight: 600; margin-bottom: 4px;">Режим битвы</label>
+        <select id="battleType" style="width: 100%; padding: 12px; border-radius: 40px; margin-bottom: 12px; border: 1px solid #c7d9e8;">
+          <option value="solo">🥊 Одиночная битва (1 на 1)</option>
+          <option value="team">🤝 Командная битва (2 на 2)</option>
+        </select>
+
+        <label style="display: block; text-align: left; font-weight: 600; margin-bottom: 4px;">Выбери соперника</label>
+        <select id="opponentSelect" style="width: 100%; padding: 12px; border-radius: 40px; margin-bottom: 12px; border: 1px solid #c7d9e8;">
+          <option value="300">🥊 Анна (сегодня 300 ккал)</option>
+          <option value="450">💪 Олег (сегодня 450 ккал)</option>
+          <option value="520">🔥 Макс (сегодня 520 ккал)</option>
+        </select>
+
+        <div id="teamOpponentArea" style="display: none; margin-bottom: 12px;">
+          <label style="display: block; text-align: left; font-weight: 600; margin-bottom: 4px;">Второй соперник</label>
+          <select id="secondOpponentSelect" style="width: 100%; padding: 12px; border-radius: 40px; border: 1px solid #c7d9e8;">
+            <option value="280">🏃 Лена (сегодня 280 ккал)</option>
+            <option value="380">🏋️ Дима (сегодня 380 ккал)</option>
+            <option value="490">🚴 Катя (сегодня 490 ккал)</option>
+          </select>
+        </div>
+
+        <button id="stealCaloriesBtn" style="background: #9b2c2c; color: white; border: none; padding: 14px; border-radius: 40px; width: 100%; font-weight: 700; cursor: pointer;">Украсть калории!</button>
+        <button class="close-modal" id="closeBattleModal" style="margin-top: 12px;">Отмена</button>
+      </div>
+    </div>
+
+    <div class="special-section">
+      <div class="special-header"><i class="fas fa-gift"></i><h3>Для вас, Виктор</h3></div>
+      <div class="offer-cards">
+        <div class="offer-item">
+          <div class="offer-icon"><i class="fas fa-spa"></i></div>
+          <div class="offer-content"><div class="offer-title">Массаж –30%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      let currentRecords = [];
+      let totalSpent = 0;
+      let currentGoal = 5;
+      let balance = 0;
+      let carryoverCalories = 0;
+
+      const balanceSpan = document.getElementById('balanceValue');
+      const fileInput = document.getElementById('file-input');
+      const fileInfo = document.getElementById('file-info');
+      const statusText = document.getElementById('status-text');
+      const uploadLabel = document.getElementById('uploadLabel');
+      const carryoverCaloriesSpan = document.getElementById('carryoverCalories');
+
+      const CALORIES_PER_POINT = 100;
+
+      uploadLabel.addEventListener('click', (e) => {
+        e.preventDefault();
+        fileInput.click();
+      });
+
+      function parseExcel(data) {
+        try {
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+          
+          if (!rows || rows.length === 0) {
+            throw new Error('Файл пуст');
+          }
+
+          let dateCol = -1, kcalCol = -1;
+          for (let i = 0; i < Math.min(5, rows.length); i++) {
+            const row = rows[i];
+            if (!row) continue;
+            for (let j = 0; j < row.length; j++) {
+              const cell = (row[j] || '').toString().toLowerCase();
+              if (dateCol === -1 && (cell.includes('дата') || cell.includes('date'))) dateCol = j;
+              if (kcalCol === -1 && (cell.includes('затрач') || cell.includes('ккал') || cell.includes('kcal'))) kcalCol = j;
+            }
+            if (dateCol !== -1 && kcalCol !== -1) break;
+          }
+          
+          if (dateCol === -1) dateCol = 0;
+          if (kcalCol === -1) kcalCol = 2;
+
+          const records = [];
+          let lastDate = null;
+
+          for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row) continue;
+
+            let rawDate = row[dateCol];
+            let rawKcal = row[kcalCol];
+
+            let currentDate = null;
+            if (rawDate) {
+              if (typeof rawDate === 'number') {
+                const dt = XLSX.SSF.parse_date_code(rawDate);
+                currentDate = new Date(dt.y, dt.m - 1, dt.d);
+              } else if (typeof rawDate === 'string' && rawDate.trim()) {
+                const p = new Date(rawDate);
+                if (!isNaN(p)) currentDate = p;
+              } else if (rawDate instanceof Date) {
+                currentDate = rawDate;
+              }
+            }
+            if (currentDate) lastDate = currentDate;
+
+            let kcal = null;
+            if (rawKcal !== undefined && rawKcal !== null) {
+              if (typeof rawKcal === 'number') kcal = rawKcal;
+              else if (typeof rawKcal === 'string') {
+                const cleaned = rawKcal.replace(/[^0-9.,-]/g, '').replace(',', '.');
+                const num = parseFloat(cleaned);
+                if (!isNaN(num)) kcal = num;
+              }
+            }
+
+            if (lastDate && kcal !== null && !isNaN(kcal)) {
+              records.push({ date: new Date(lastDate), kcal });
+            }
+          }
+
+          if (records.length > 0) {
+            currentRecords = records;
+            totalSpent = 0;
+            carryoverCalories = 0;
+            updateUI();
+            fileInfo.innerHTML = `<i class="fas fa-check-circle" style="color:#2e7d5e;"></i> Загружено ${records.length} записей`;
+            statusText.textContent = 'Файл успешно загружен! Данные обновлены.';
+          } else {
+            statusText.textContent = 'Не найдено данных о тренировках. Проверьте формат.';
+          }
+        } catch (e) {
+          console.error(e);
+          statusText.textContent = 'Ошибка чтения файла. ' + e.message;
+        }
+      }
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        fileInfo.textContent = file.name;
+        statusText.textContent = 'Читаю файл...';
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          parseExcel(new Uint8Array(ev.target.result));
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      function updateUI() {
+        if (currentRecords.length === 0) return;
+        const sorted = [...currentRecords].sort((a, b) => b.date - a.date);
+        const maxDate = sorted[0].date;
+        const daySum = currentRecords.filter(r => r.date.toDateString() === maxDate.toDateString()).reduce((s, r) => s + r.kcal, 0);
+        const monthSum = currentRecords.filter(r => r.date.getMonth() === maxDate.getMonth() && r.date.getFullYear() === maxDate.getFullYear()).reduce((s, r) => s + r.kcal, 0);
+        const threeMonthsAgo = new Date(maxDate);
+        threeMonthsAgo.setMonth(maxDate.getMonth() - 3);
+        const quarterSum = currentRecords.filter(r => r.date >= threeMonthsAgo).reduce((s, r) => s + r.kcal, 0);
+        const yearSum = currentRecords.filter(r => r.date.getFullYear() === maxDate.getFullYear()).reduce((s, r) => s + r.kcal, 0);
+
+        document.getElementById('kcalDay').textContent = Math.round(daySum);
+        document.getElementById('kcalMonth').textContent = Math.round(monthSum);
+        document.getElementById('kcalQuarter').textContent = Math.round(quarterSum);
+        document.getElementById('kcalYear').textContent = Math.round(yearSum);
+
+        const monthUnique = new Set(currentRecords.filter(r => r.date.getMonth() === maxDate.getMonth() && r.date.getFullYear() === maxDate.getFullYear()).map(r => r.date.toDateString())).size;
+        const quarterUnique = new Set(currentRecords.filter(r => r.date >= threeMonthsAgo).map(r => r.date.toDateString())).size;
+        const yearUnique = new Set(currentRecords.filter(r => r.date.getFullYear() === maxDate.getFullYear()).map(r => r.date.toDateString())).size;
+
+        document.getElementById('visitsMonth').textContent = monthUnique + ' дн';
+        document.getElementById('visitsQuarter').textContent = quarterUnique + ' дн';
+        document.getElementById('visitsYear').textContent = yearUnique + ' дн';
+
+        const earnedDay = Math.floor(daySum / CALORIES_PER_POINT);
+        const earnedMonth = Math.floor(monthSum / CALORIES_PER_POINT);
+        const earnedQuarter = Math.floor(quarterSum / CALORIES_PER_POINT);
+        const earnedYear = Math.floor(yearSum / CALORIES_PER_POINT);
+        
+        carryoverCalories = yearSum % CALORIES_PER_POINT;
+
+        document.getElementById('earnedDay').textContent = earnedDay;
+        document.getElementById('earnedMonth').textContent = earnedMonth;
+        document.getElementById('earnedQuarter').textContent = earnedQuarter;
+        document.getElementById('earnedYear').textContent = earnedYear;
+
+        const spentDay = Math.floor(earnedDay * 0.4);
+        const spentMonth = Math.floor(earnedMonth * 0.4);
+        const spentQuarter = Math.floor(earnedQuarter * 0.4);
+        const spentYear = Math.floor(earnedYear * 0.4) + totalSpent;
+
+        document.getElementById('spentDay').textContent = spentDay;
+        document.getElementById('spentMonth').textContent = spentMonth;
+        document.getElementById('spentQuarter').textContent = spentQuarter;
+        document.getElementById('spentYear').textContent = spentYear;
+
+        balance = earnedYear - spentYear;
+        balanceSpan.textContent = balance;
+        carryoverCaloriesSpan.textContent = carryoverCalories;
+
+        document.getElementById('currentForGoal').textContent = balance;
+        const target = parseInt(document.getElementById('goalTarget').textContent);
+        const progress = Math.min((balance / target) * 100, 100);
+        document.getElementById('goalProgress').style.width = progress + '%';
+      }
+
+      const demo = [
+        { date: '2026-02-04', kcal: 397 }, { date: '2026-02-17', kcal: 439 }, { date: '2026-02-28', kcal: 504 },
+        { date: '2026-03-04', kcal: 414 }, { date: '2026-03-08', kcal: 436 }, { date: '2026-03-13', kcal: 366 },
+        { date: '2026-03-19', kcal: 434 }, { date: '2026-03-27', kcal: 352 }, { date: '2026-04-04', kcal: 508 },
+        { date: '2026-04-07', kcal: 448 }, { date: '2026-04-10', kcal: 586 }, { date: '2026-04-16', kcal: 591 },
+        { date: '2026-04-19', kcal: 457 }, { date: '2026-04-20', kcal: 525 }
+      ].map(r => ({ date: new Date(r.date), kcal: r.kcal }));
+      currentRecords = demo;
+      updateUI();
+
+      document.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const cost = parseInt(btn.dataset.cost);
+          if (balance >= cost) {
+            totalSpent += cost;
+            updateUI();
+            alert(`Вы купили ${btn.closest('.reward-card').dataset.name}!`);
+          } else {
+            alert('Недостаточно баллов!');
+          }
+        });
+      });
+
+      document.getElementById('goalSelect').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val === 'custom') {
+          document.getElementById('customGoalInput').style.display = 'block';
+          currentGoal = parseInt(document.getElementById('customGoalValue').value) || 10;
+        } else {
+          document.getElementById('customGoalInput').style.display = 'none';
+          currentGoal = parseInt(val);
+        }
+        document.getElementById('goalTarget').textContent = currentGoal;
+        updateUI();
+      });
+
+      document.getElementById('applyGoalBtn').addEventListener('click', () => {
+        if (document.getElementById('goalSelect').value === 'custom') {
+          currentGoal = parseInt(document.getElementById('customGoalValue').value) || 10;
+        }
+        document.getElementById('goalTarget').textContent = currentGoal;
+        updateUI();
+      });
+
+      const contactModal = document.getElementById('contactModal');
+      document.getElementById('managerBtn').addEventListener('click', () => contactModal.style.display = 'flex');
+      document.getElementById('closeModalBtn').addEventListener('click', () => contactModal.style.display = 'none');
+
+      const teamModal = document.getElementById('teamModal');
+      document.getElementById('teamBtn').addEventListener('click', () => teamModal.style.display = 'flex');
+      document.getElementById('closeTeamModal').addEventListener('click', () => teamModal.style.display = 'none');
+      
+      document.getElementById('joinTeamBtn').addEventListener('click', () => {
+        const teamSize = parseInt(document.getElementById('teamSize').value);
+        const teamGoal = parseFloat(document.getElementById('teamGoal').value);
+        const contribution = parseFloat(document.getElementById('teamContribution').value);
+        
+        if (isNaN(teamGoal) || isNaN(contribution) || contribution <= 0) {
+          alert('Введите корректные значения!');
+          return;
+        }
+        
+        const share = contribution / teamGoal;
+        const bonusPoints = Math.floor((teamGoal / CALORIES_PER_POINT) * share * 1.5);
+        
+        const lastRecord = currentRecords[currentRecords.length - 1];
+        if (lastRecord) {
+          lastRecord.kcal += Math.floor(teamGoal * share);
+          balance += bonusPoints;
+          updateUI();
+          alert(`🤝 Вы присоединились к команде из ${teamSize} человек!\nОбщая цель: ${teamGoal} ккал.\nВаш вклад: ${contribution} ккал (${(share*100).toFixed(0)}%).\nВы заработали: +${bonusPoints} бонусных баллов!`);
+          teamModal.style.display = 'none';
+        }
+      });
+
+      const battleModal = document.getElementById('battleModal');
+      const teamOpponentArea = document.getElementById('teamOpponentArea');
+      
+      document.getElementById('battleBtn').addEventListener('click', () => battleModal.style.display = 'flex');
+      document.getElementById('closeBattleModal').addEventListener('click', () => battleModal.style.display = 'none');
+      
+      document.getElementById('battleType').addEventListener('change', (e) => {
+        teamOpponentArea.style.display = e.target.value === 'team' ? 'block' : 'none';
+      });
+      
+      document.getElementById('stealCaloriesBtn').addEventListener('click', () => {
+        let stolen = parseInt(document.getElementById('opponentSelect').value);
+        const battleType = document.getElementById('battleType').value;
+        
+        if (battleType === 'team') {
+          stolen += parseInt(document.getElementById('secondOpponentSelect').value);
+        }
+        
+        const lastRecord = currentRecords[currentRecords.length - 1];
+        if (lastRecord) {
+          const commission = Math.floor(stolen * 0.15);
+          const earned = stolen - commission;
+          lastRecord.kcal += earned;
+          totalSpent += Math.floor(commission / CALORIES_PER_POINT);
+          updateUI();
+          alert(`🏆 Вы победили в ${battleType === 'solo' ? 'одиночной' : 'командной'} битве!\nУкрадено: ${stolen} ккал.\nКомиссия платформы (15%): ${commission} ккал = ${Math.floor(commission/CALORIES_PER_POINT)} баллов.\nВы получили: +${Math.floor(earned/CALORIES_PER_POINT)} баллов!`);
+          battleModal.style.display = 'none';
+          teamOpponentArea.style.display = 'none';
+        }
+      });
+
+      document.getElementById('pointsHelpIcon').addEventListener('click', () => alert('💰 1 балл = 100 ккал\nНабрано — заработано\nПотрачено — использовано\nДоступно = Набрано − Потрачено\nОстаток калорий не сгорает, а копится!'));
+    })();
+  </script>
+</body>
+</html>
